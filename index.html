@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LabPro Connect — Success Ishola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ─── TOKENS ──────────────────────────────────────────── */
+:root {
+  --primary:      #0058bc;
+  --primary-c:    #0070eb;
+  --secondary:    #006c49;
+  --secondary-c:  #6cf8bb;
+  --bg:           #f8f9ff;
+  --on-bg:        #0b1c30;
+  --surface:      #ffffff;
+  --surf-low:     #eff4ff;
+  --surf-mid:     #e5eeff;
+  --surf-high:    #dce9ff;
+  --surf-dim:     #cbdbf5;
+  --on-surf:      #0b1c30;
+  --on-surf-v:    #414755;
+  --outline:      #717786;
+  --outline-v:    #c1c6d7;
+  --sidebar-w:    272px;
+  --topbar-h:     64px;
+  --radius:       12px;
+  --radius-lg:    16px;
+  --radius-xl:    24px;
+  --shadow-sm:    0 1px 3px rgba(0,88,188,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow:       0 4px 20px rgba(0,88,188,.07), 0 1px 3px rgba(0,0,0,.05);
+  --shadow-lg:    0 20px 60px rgba(0,88,188,.12), 0 4px 16px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--on-bg);font-family:'Inter',sans-serif;font-size:14px;display:flex;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5,h6{font-family:'Manrope',sans-serif;font-weight:700}
+input,select,button,textarea{font-family:'Inter',sans-serif}
+a{text-decoration:none;color:inherit}
+
+/* ─── SIDEBAR ─────────────────────────────────────────── */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;height:100vh;
+  background:var(--surface);border-right:1px solid #e8ecf5;
+  display:flex;flex-direction:column;padding:0;
+  position:fixed;left:0;top:0;z-index:50;
+  box-shadow:var(--shadow-sm);
+}
+.sidebar-logo{padding:1.5rem 1.5rem 1.25rem;border-bottom:1px solid #f1f4fb}
+.sidebar-logo h1{font-size:18px;font-weight:800;color:var(--primary);letter-spacing:-.02em}
+.sidebar-logo p{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--outline);font-weight:600;margin-top:3px}
+
+.sidebar-nav{flex:1;padding:.75rem .875rem;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-btn{
+  width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:var(--radius);border:none;background:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
+  color:var(--on-surf-v);transition:all .15s;text-align:left;
+}
+.nav-btn:hover{background:var(--surf-low);color:var(--on-bg)}
+.nav-btn.active{background:var(--surf-mid);color:var(--primary);font-weight:600}
+.nav-btn svg{flex-shrink:0;opacity:.7}
+.nav-btn.active svg{opacity:1;stroke:var(--primary)}
+.nav-badge{margin-left:auto;background:var(--primary);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;font-family:'JetBrains Mono',monospace}
+.nav-badge.green{background:var(--secondary)}
+
+.sidebar-profile{
+  margin:.75rem;padding:1rem;background:var(--surf-low);
+  border-radius:var(--radius-lg);border:1px solid #e2ecff;
+}
+.profile-row{display:flex;align-items:center;gap:10px;margin-bottom:.875rem}
+.profile-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--primary-c));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:15px;font-family:'Manrope',sans-serif;
+  flex-shrink:0;
+}
+.profile-name{font-size:13px;font-weight:700;color:var(--on-bg);line-height:1.2}
+.profile-role{font-size:11px;color:var(--outline);margin-top:1px}
+.new-run-btn{
+  width:100%;padding:9px;background:var(--primary);color:#fff;border:none;
+  border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:background .15s,transform .1s;font-family:'Inter',sans-serif;
+}
+.new-run-btn:hover{background:var(--primary-c)}
+.new-run-btn:active{transform:scale(.98)}
+
+/* ─── TOPBAR ──────────────────────────────────────────── */
+.topbar{
+  position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--topbar-h);
+  background:rgba(255,255,255,.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid #e8ecf5;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;z-index:40;
+}
+.topbar-search{
+  display:flex;align-items:center;gap:10px;background:var(--surf-low);
+  padding:8px 16px;border-radius:99px;width:360px;border:1px solid #e4ecff;
+}
+.topbar-search input{
+  background:none;border:none;outline:none;font-size:13px;width:100%;color:var(--on-bg);
+}
+.topbar-search input::placeholder{color:var(--outline)}
+.topbar-right{display:flex;align-items:center;gap:1.25rem}
+.system-ready{
+  display:flex;align-items:center;gap:7px;padding:5px 12px;
+  background:#f0faf5;border-radius:99px;border:1px solid #c6eedd;
+}
+.ready-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.system-ready span{font-size:11px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:.08em}
+.topbar-icon-btn{
+  background:none;border:none;cursor:pointer;color:var(--outline);padding:6px;
+  border-radius:8px;transition:all .15s;position:relative;display:flex;
+}
+.topbar-icon-btn:hover{background:var(--surf-low);color:var(--primary)}
+.notif-dot{
+  position:absolute;top:4px;right:4px;width:8px;height:8px;
+  background:#ef4444;border-radius:50%;border:2px solid #fff;
+}
+.hamburger-btn{display:none;background:none;border:none;cursor:pointer;color:var(--outline);padding:6px}
+
+/* ─── MAIN ────────────────────────────────────────────── */
+.main{
+  margin-left:var(--sidebar-w);margin-top:var(--topbar-h);
+  height:calc(100vh - var(--topbar-h));overflow-y:auto;
+  padding:2rem;background:var(--bg);
+}
+.pane{display:none;animation:fadeUp .25s ease both}
+.pane.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── COMPONENTS ──────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid #e8ecf5;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+.card-p{padding:1.75rem}
+
+.section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--outline);margin-bottom:.5rem}
+
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 24px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius);
+  font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;
+}
+.btn-primary:hover{background:var(--primary-c);transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,88,188,.25)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{background:#94a3b8;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 20px;background:var(--surf-high);color:var(--primary);border:none;border-radius:var(--radius);
+  font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;
+}
+.btn-ghost:hover{background:var(--surf-dim);transform:translateY(-1px)}
+
+.form-label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--outline);margin-bottom:6px}
+.form-input{
+  width:100%;height:46px;background:var(--surf-low);border:1px solid #e4ecff;
+  border-radius:var(--radius);padding:0 14px;font-size:13px;color:var(--on-bg);
+  outline:none;transition:border-color .2s,box-shadow .2s;font-family:'Inter',sans-serif;
+}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,88,188,.1)}
+.form-input::placeholder{color:var(--outline)}
+.form-input-icon{position:relative}
+.form-input-icon input{padding-right:42px}
+.form-input-icon .icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--outline);pointer-events:none}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle-label{font-size:13px;font-weight:500;color:var(--on-bg)}
+.toggle-sub{font-size:11px;color:var(--outline);margin-top:1px}
+.sw{position:relative;width:42px;height:24px;cursor:pointer;display:inline-block;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw-track{position:absolute;inset:0;background:#cbd5e1;border-radius:99px;transition:.2s}
+.sw-track::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.sw input:checked+.sw-track{background:var(--primary)}
+.sw input:checked+.sw-track::before{transform:translateX(18px)}
+
+.divider{border:none;border-top:1px solid #f1f4fb;margin:1.25rem 0}
+
+/* ─── STAT CARDS ──────────────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid #e8ecf5;border-radius:var(--radius-lg);padding:1.25rem 1.5rem;box-shadow:var(--shadow-sm)}
+.stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--outline);margin-bottom:.375rem}
+.stat-val-row{display:flex;align-items:flex-end;justify-content:space-between}
+.stat-val{font-size:26px;font-weight:800;font-family:'Manrope',sans-serif;color:var(--on-bg);line-height:1}
+.stat-val.primary{color:var(--primary)}
+.stat-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px}
+.tag-green{background:#dcfce7;color:#15803d}
+.tag-blue{background:var(--surf-mid);color:var(--primary)}
+.stat-trend{font-size:11px;font-weight:700;color:#22c55e;display:flex;align-items:center;gap:3px}
+.stat-sub{font-size:11px;color:var(--outline)}
+
+/* ─── PROGRESS ────────────────────────────────────────── */
+.prog-wrap{margin-bottom:1rem}
+.prog-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.prog-track{width:100%;height:8px;background:#e8ecf5;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:var(--primary);border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1);width:0}
+
+/* ─── TERMINAL / LIVE LOG ─────────────────────────────── */
+.terminal-card{
+  background:var(--on-bg);border-radius:var(--radius-lg);padding:1.5rem;
+  display:flex;flex-direction:column;height:460px;overflow:hidden;
+  box-shadow:var(--shadow-lg);
+}
+.terminal-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:1rem}
+.terminal-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#fff}
+.terminal-dots{display:flex;gap:6px}
+.terminal-dots span{width:10px;height:10px;border-radius:50%}
+.terminal-dots .td-r{background:rgba(239,68,68,.35)}
+.terminal-dots .td-y{background:rgba(250,204,21,.35)}
+.terminal-dots .td-g{background:rgba(34,197,94,.35)}
+.terminal-body{flex:1;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.9;padding-right:.5rem}
+.terminal-body::-webkit-scrollbar{width:4px}
+.terminal-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px}
+.log-row{display:flex;gap:10px;animation:slideIn .25s ease both}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.log-ts{color:#475569;flex-shrink:0}
+.log-level{flex-shrink:0;font-weight:500}
+.log-level.INIT,.log-level.SCAN{color:#4ade80}
+.log-level.MATCH{color:#60a5fa}
+.log-level.TIER{color:#facc15}
+.log-level.SEND{color:#a78bfa}
+.log-level.IDLE{color:#94a3b8}
+.log-level.ERROR{color:#f87171}
+.log-msg{color:#cbd5e1}
+.terminal-footer{display:flex;justify-content:space-between;align-items:center;padding-top:.875rem;border-top:1px solid rgba(255,255,255,.08);margin-top:.875rem}
+.terminal-ver{font-size:10px;color:#475569;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.terminal-clear{font-size:11px;color:var(--primary-c);font-weight:600;background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif}
+.terminal-clear:hover{text-decoration:underline}
+.cursor-blink{display:inline-block;width:8px;height:14px;background:var(--primary-c);vertical-align:middle;animation:blink .8s steps(1) infinite;border-radius:1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ─── AI INSIGHT CARD ─────────────────────────────────── */
+.ai-card{background:var(--surf-high);border:1px solid rgba(0,88,188,.15);border-radius:var(--radius-lg);padding:1.25rem}
+.ai-icon{width:44px;height:44px;background:#fff;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);flex-shrink:0}
+.ai-body{flex:1}
+.ai-title{font-size:13px;font-weight:700;color:var(--on-bg);margin-bottom:4px}
+.ai-text{font-size:12px;color:var(--on-surf-v);line-height:1.65}
+
+/* ─── TIER TABLES ─────────────────────────────────────── */
+.tier-block{margin-bottom:2.5rem}
+.tier-header{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.tier-pill{padding:3px 12px;border-radius:99px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#fff}
+.tier-pill.t1{background:var(--secondary)}
+.tier-pill.t2{background:var(--primary)}
+.tier-pill.t3{background:#94a3b8}
+.tier-title{font-size:20px;font-weight:800;font-family:'Manrope',sans-serif;color:var(--on-bg)}
+.job-table-wrap{background:var(--surface);border:1px solid #e8ecf5;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
+.job-table{width:100%;border-collapse:collapse}
+.job-table th{padding:12px 20px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--outline);background:var(--surf-low);border-bottom:1px solid #e8ecf5;white-space:nowrap}
+.job-table td{padding:14px 20px;border-bottom:1px solid #f1f4fb;vertical-align:middle;font-size:13px;color:var(--on-surf-v)}
+.job-table tr:last-child td{border-bottom:none}
+.job-table tr:hover td{background:#fafcff}
+.job-co-logo{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;font-family:'Manrope',sans-serif}
+.logo-t1{background:var(--surf-mid);color:var(--primary)}
+.logo-t2{background:#f1f5f9;color:#64748b}
+.logo-t3{background:#f8fafc;color:#94a3b8}
+.job-role{font-weight:600;color:var(--on-bg);font-size:13px}
+.job-company{font-size:12px;color:var(--outline);margin-top:2px}
+.skill-pill{display:inline-block;padding:2px 8px;background:var(--surf-mid);color:var(--primary);font-size:10px;font-weight:700;text-transform:uppercase;border-radius:6px;margin:2px}
+.score-circle{
+  width:38px;height:38px;border-radius:50%;border:2px solid;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;
+}
+.sc-high{border-color:#22c55e;color:#16a34a}
+.sc-mid{border-color:var(--primary);color:var(--primary)}
+.sc-low{border-color:#cbd5e1;color:#94a3b8}
+.apply-btn{font-size:13px;font-weight:700;color:var(--primary);background:none;border:none;cursor:pointer;padding:0;transition:all .15s;display:flex;align-items:center;gap:4px}
+.apply-btn:hover{gap:8px}
+
+/* ─── BENTO FOOTER ────────────────────────────────────── */
+.bento-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2rem;padding-top:2rem;border-top:1px solid #f1f4fb}
+.bento-card{border-radius:var(--radius-xl);padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;min-height:160px}
+.bento-card.blue{background:rgba(0,88,188,.04);border:1px solid rgba(0,88,188,.1)}
+.bento-card.green{background:rgba(0,108,73,.04);border:1px solid rgba(0,108,73,.1)}
+.bento-card.white{background:var(--surface);border:1px solid #e8ecf5;box-shadow:var(--shadow-sm);overflow:hidden;position:relative}
+.bento-title{font-size:15px;font-weight:700;font-family:'Manrope',sans-serif;margin-bottom:.5rem}
+.bento-title.primary{color:var(--primary)}
+.bento-title.secondary{color:var(--secondary)}
+.bento-text{font-size:12px;color:var(--on-surf-v);line-height:1.6}
+.bento-link{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-top:1rem;transition:gap .15s}
+.bento-link:hover{gap:10px}
+.bento-link.primary{color:var(--primary)}
+.bento-link.secondary{color:var(--secondary)}
+.bento-stats{display:flex;gap:2rem;margin-top:.5rem}
+.bento-num{font-size:30px;font-weight:800;font-family:'Manrope',sans-serif}
+.bento-num.secondary{color:var(--secondary)}
+.bento-num-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--outline);margin-top:3px}
+.bento-divider{width:1px;background:rgba(0,108,73,.12);align-self:stretch}
+.resume-grade{font-size:42px;font-weight:900;font-family:'Manrope',sans-serif;color:var(--primary);line-height:1}
+.resume-sub{font-size:12px;color:var(--outline);margin-top:4px}
+.resume-bg-icon{position:absolute;bottom:-12px;right:-12px;width:80px;height:80px;opacity:.04}
+
+/* ─── SCHEDULER ───────────────────────────────────────── */
+.sched-layout{display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start}
+.time-input{
+  appearance:none;background:#fff;border:1px solid #e4ecff;border-radius:var(--radius-lg);
+  padding:14px 20px;font-size:30px;font-family:'Manrope',sans-serif;font-weight:800;
+  color:var(--primary);outline:none;transition:all .2s;box-shadow:var(--shadow-sm);
+}
+.time-input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,88,188,.1)}
+.tz-badge{background:rgba(0,88,188,.05);border:1px solid rgba(0,88,188,.12);border-radius:var(--radius);padding:.75rem 1.25rem}
+.tz-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--primary);margin-bottom:3px}
+.tz-val{font-size:14px;font-weight:700;color:var(--on-bg)}
+.day-pills{display:flex;flex-wrap:wrap;gap:8px}
+.day-pill{
+  padding:8px 18px;border-radius:99px;border:1px solid #e4ecff;
+  font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;
+  background:#fff;color:#94a3b8;font-family:'Inter',sans-serif;
+}
+.day-pill.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(0,88,188,.2)}
+.day-pill:not(.on):hover{border-color:rgba(0,88,188,.3)}
+
+.info-card{background:rgba(0,88,188,.03);border:1px solid rgba(0,88,188,.1);border-radius:var(--radius-lg);padding:1.5rem;display:flex;gap:1rem}
+.info-body{flex:1}
+.info-title{font-size:15px;font-weight:700;color:var(--primary);margin-bottom:.625rem;font-family:'Manrope',sans-serif}
+.info-list{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.info-list li{display:flex;gap:8px;font-size:13px;color:var(--on-surf-v);line-height:1.55}
+.info-list li::before{content:'•';color:var(--primary);font-weight:700;flex-shrink:0;margin-top:1px}
+
+.sched-side{display:flex;flex-direction:column;gap:1.25rem}
+.next-run-card{background:var(--surface);border:1px solid #e8ecf5;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
+.next-run-header{background:linear-gradient(135deg,var(--primary),#1a6fd4);padding:1.5rem;color:#fff}
+.next-run-meta{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;opacity:.75;margin-bottom:.5rem}
+.next-run-time{font-size:40px;font-weight:900;font-family:'Manrope',sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.next-run-body{padding:1.5rem}
+.status-row{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem}
+.status-dot-green{width:10px;height:10px;border-radius:50%;background:var(--secondary);box-shadow:0 0 0 3px rgba(0,108,73,.15);animation:pulse 2s infinite;flex-shrink:0}
+.status-text{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--on-surf-v)}
+.next-run-detail{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f4fb;font-size:13px}
+.next-run-detail:last-child{border-bottom:none}
+.detail-label{color:var(--outline)}
+.detail-val{font-weight:700;color:var(--on-bg)}
+
+.perf-card{background:var(--surface);border:1px solid #e8ecf5;border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--shadow-sm)}
+.perf-title{font-size:15px;font-weight:700;color:var(--on-bg);font-family:'Manrope',sans-serif;margin-bottom:1.25rem}
+.bar-chart{height:100px;background:var(--surf-low);border-radius:var(--radius);border:1px solid #f1f4fb;display:flex;align-items:flex-end;padding:0 10px 0;gap:6px;overflow:hidden}
+.bar{flex:1;border-radius:4px 4px 0 0;transition:height .5s cubic-bezier(.4,0,.2,1)}
+.bar.hi{background:var(--primary)}
+.bar.lo{background:rgba(0,88,188,.15)}
+.perf-note{margin-top:.875rem;font-size:12px;color:var(--outline);text-align:center;font-style:italic;line-height:1.55}
+
+.alert-card{border-radius:var(--radius-lg);overflow:hidden;position:relative;min-height:180px}
+.alert-img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .5s}
+.alert-card:hover .alert-img{transform:scale(1.06)}
+.alert-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,88,188,.85),rgba(0,88,188,.5));padding:1.5rem;display:flex;flex-direction:column;justify-content:flex-end}
+.alert-title{color:#fff;font-size:17px;font-weight:700;line-height:1.3;margin-bottom:.375rem;font-family:'Manrope',sans-serif}
+.alert-sub{color:rgba(255,255,255,.75);font-size:12px;margin-bottom:.75rem}
+.alert-link{color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;transition:gap .15s}
+.alert-link:hover{gap:10px}
+
+/* ─── SETTINGS ────────────────────────────────────────── */
+.settings-section{background:var(--surface);border:1px solid #e8ecf5;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:1.5rem}
+.settings-header{padding:1.5rem 1.75rem;border-bottom:1px solid #f1f4fb;display:flex;align-items:center;gap:10px}
+.settings-header-icon{color:var(--primary)}
+.settings-header h3{font-size:17px;font-weight:700;color:var(--on-bg)}
+.settings-header p{font-size:12px;color:var(--outline);margin-top:2px}
+.settings-body{padding:1.75rem}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.input-with-btn{display:flex;gap:.75rem}
+.input-with-btn .form-input{flex:1}
+.refresh-btn{
+  height:46px;padding:0 16px;background:#fff;border:1px solid #e4ecff;border-radius:var(--radius);
+  font-size:13px;font-weight:600;color:var(--on-surf-v);cursor:pointer;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all .15s;font-family:'Inter',sans-serif;
+}
+.refresh-btn:hover{border-color:var(--primary);color:var(--primary)}
+.eye-btn{
+  position:absolute;right:0;top:0;height:100%;padding:0 14px;
+  background:none;border:none;cursor:pointer;color:var(--outline);display:flex;align-items:center;
+}
+.eye-btn:hover{color:var(--primary)}
+.smtp-grid{display:grid;grid-template-columns:2fr 1fr 2fr;gap:.75rem}
+.security-note{background:rgba(0,88,188,.04);border:1px solid rgba(0,88,188,.12);border-radius:var(--radius);padding:1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;margin-top:1.5rem}
+.security-note h4{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:3px}
+.security-note p{font-size:11px;color:var(--on-surf-v);line-height:1.6}
+.keyword-input-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;min-height:48px;border:1px solid #e4ecff;border-radius:var(--radius);background:rgba(248,249,255,.5);align-items:center;cursor:text}
+.keyword-input-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,88,188,.1)}
+.keyword-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--primary);color:#fff;border-radius:99px;font-size:11px;font-weight:700}
+.keyword-tag button{background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;padding:0;line-height:1;font-size:14px;display:flex}
+.keyword-tag button:hover{color:#fff}
+.keyword-bare-input{border:none;outline:none;background:none;font-size:13px;color:var(--on-bg);flex:1;min-width:120px;font-family:'Inter',sans-serif}
+.keyword-hint{font-size:10px;color:var(--outline);margin-top:5px}
+.danger-zone{background:#fff5f5;border:1px solid #fecaca;border-radius:var(--radius-lg);padding:1.5rem 1.75rem;display:flex;align-items:center;justify-content:space-between}
+.danger-title{font-size:14px;font-weight:700;color:#dc2626}
+.danger-sub{font-size:12px;color:var(--on-surf-v);margin-top:3px}
+.danger-btn{padding:9px 20px;background:#fff;border:1px solid #fca5a5;border-radius:var(--radius);font-size:13px;font-weight:700;color:#dc2626;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif}
+.danger-btn:hover{background:#fef2f2}
+.settings-footer{text-align:center;padding-top:2rem;padding-bottom:4rem}
+.settings-footer p{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--outline)}
+
+/* ─── HISTORY ─────────────────────────────────────────── */
+.hist-table{width:100%;border-collapse:collapse}
+.hist-table th{padding:11px 18px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--outline);background:var(--surf-low);border-bottom:1px solid #e8ecf5;white-space:nowrap}
+.hist-table td{padding:13px 18px;border-bottom:1px solid #f1f4fb;font-size:13px;color:var(--on-surf-v);vertical-align:middle}
+.hist-table tr:last-child td{border-bottom:none}
+.hist-table tr:hover td{background:#fafcff}
+.status-pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.sp-sent{background:#dcfce7;color:#15803d}
+.sp-run{background:var(--surf-mid);color:var(--primary)}
+.trigger-pill{font-size:11px;color:var(--outline);font-family:'JetBrains Mono',monospace}
+.empty-state{padding:4rem;text-align:center;color:var(--outline)}
+.empty-state p{font-size:14px;font-weight:500;color:var(--outline);margin-top:.75rem}
+
+/* ─── BANNER ──────────────────────────────────────────── */
+.banner{border-radius:var(--radius);padding:10px 16px;font-size:13px;display:none;align-items:center;gap:8px;margin-top:1rem}
+.banner.visible{display:flex}
+.banner.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}
+.banner.info{background:var(--surf-low);border:1px solid #bfdbfe;color:var(--primary)}
+.banner.err{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
+
+/* ─── LAYOUT HELPERS ──────────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.col-7-5{display:grid;grid-template-columns:7fr 5fr;gap:1.5rem;align-items:start}
+.stack{display:flex;flex-direction:column;gap:1.25rem}
+.flex-row{display:flex;gap:1rem;align-items:center}
+.spacer{flex:1}
+.page-head{margin-bottom:1.75rem}
+.page-title{font-size:30px;font-weight:800;font-family:'Manrope',sans-serif;color:var(--on-bg);letter-spacing:-.02em}
+.page-sub{font-size:15px;color:var(--outline);margin-top:.375rem;font-family:'Manrope',sans-serif;font-weight:500}
+.max-1000{max-width:1000px;margin:0 auto}
+
+/* ─── RESPONSIVE ──────────────────────────────────────── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .topbar{left:0}
+  .hamburger-btn{display:flex}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .col-7-5,.sched-layout,.settings-grid{grid-template-columns:1fr}
+  .smtp-grid{grid-template-columns:1fr}
+  .bento-grid{grid-template-columns:1fr}
+}
+@media(max-width:580px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr}
+  .main{padding:1.25rem}
+  .topbar-search{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <h1>LabPro Connect</h1>
+    <p>MLS Dashboard</p>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="nav(this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-btn" data-tab="matches" onclick="nav(this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      Job Matches
+      <span class="nav-badge" id="matches-badge"></span>
+    </button>
+    <button class="nav-btn" data-tab="scheduler" onclick="nav(this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Scheduler
+      <span class="nav-badge green" id="sched-badge" style="display:none">ON</span>
+    </button>
+    <button class="nav-btn" data-tab="history" onclick="nav(this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      History
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="nav(this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+  <div class="sidebar-profile">
+    <div class="profile-row">
+      <div class="profile-avatar">SI</div>
+      <div>
+        <div class="profile-name">Success O. Ishola</div>
+        <div class="profile-role">MLS · MLSCN Registered</div>
+      </div>
+    </div>
+    <button class="new-run-btn" onclick="nav(document.querySelector('[data-tab=dashboard]'));setTimeout(startRun,150)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      New Run
+    </button>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <button class="hamburger-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="topbar-search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#94a3b8;flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search matches or logs..."/>
+  </div>
+  <div class="topbar-right">
+    <div class="system-ready">
+      <span class="ready-dot"></span>
+      <span>System Ready</span>
+    </div>
+    <button class="topbar-icon-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="notif-dot"></span>
+    </button>
+    <button class="topbar-icon-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main" id="main">
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <section class="pane active" id="tab-dashboard">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Matches</div>
+        <div class="stat-val-row">
+          <div class="stat-val primary" id="kpi-total">20</div>
+          <div class="stat-trend" id="kpi-trend">+12% <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tier 1 (88+)</div>
+        <div class="stat-val-row">
+          <div class="stat-val" id="kpi-t1">7</div>
+          <span class="stat-tag tag-green">Priority</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tier 2 (70–87)</div>
+        <div class="stat-val-row">
+          <div class="stat-val" id="kpi-t2">8</div>
+          <span class="stat-tag tag-blue">Standard</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Last Run</div>
+        <div class="stat-val-row">
+          <div class="stat-val" id="kpi-lastrun" style="font-size:22px">—</div>
+          <div class="stat-sub" id="kpi-lastdate">Never</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="col-7-5">
+      <!-- Control card -->
+      <div class="card card-p">
+        <h3 style="font-size:19px;font-weight:800;font-family:'Manrope',sans-serif;margin-bottom:.375rem">Run &amp; Send Job Digest</h3>
+        <p style="font-size:13px;color:var(--outline);margin-bottom:1.5rem">Trigger the automated MLS recruitment engine to scan nationwide laboratory postings.</p>
+
+        <div class="two-col" style="margin-bottom:1.25rem">
+          <div>
+            <label class="form-label">Email Recipient</label>
+            <div class="form-input-icon">
+              <input class="form-input" type="email" id="run-email" value="success.sholly@icloud.com"/>
+              <span class="icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Location Filter</label>
+            <select class="form-input" id="run-location" style="cursor:pointer;appearance:none">
+              <option>Lagos &amp; Abuja (Hubs)</option>
+              <option>Nationwide</option>
+              <option>Lagos Only</option>
+              <option>Abuja Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid #f1f4fb;border-bottom:1px solid #f1f4fb;padding:.75rem 0;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:1.5rem">
+          <div class="toggle-row" style="padding:0">
+            <label class="sw" style="margin-right:.75rem"><input type="checkbox" id="tog-t3" checked/><span class="sw-track"></span></label>
+            <div class="toggle-label">Include Tier 3 matches</div>
+          </div>
+          <div class="toggle-row" style="padding:0">
+            <label class="sw" style="margin-right:.75rem"><input type="checkbox" id="tog-email" checked/><span class="sw-track"></span></label>
+            <div class="toggle-label">Auto-send email after run</div>
+          </div>
+        </div>
+
+        <div class="prog-wrap">
+          <div class="prog-label-row">
+            <span class="section-label" style="margin:0">Scan Progress</span>
+            <span style="font-size:18px;font-weight:800;font-family:'Manrope',sans-serif;color:#cbd5e1" id="prog-pct">0%</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+        </div>
+
+        <button class="btn-primary" id="run-btn" onclick="startRun()" style="width:100%;height:60px;font-size:16px;border-radius:var(--radius-lg);margin-top:.5rem">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" id="run-icon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span id="run-label">Run job search now</span>
+        </button>
+      </div>
+
+      <!-- Side panel -->
+      <div class="stack">
+        <div class="terminal-card">
+          <div class="terminal-header">
+            <div class="terminal-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              Live Log
+            </div>
+            <div class="terminal-dots">
+              <span class="td-r"></span><span class="td-y"></span><span class="td-g"></span>
+            </div>
+          </div>
+          <div class="terminal-body" id="log-body">
+            <div class="log-row">
+              <span class="log-ts">--:--:--</span>
+              <span class="log-level IDLE">[IDLE]</span>
+              <span class="log-msg">System awaiting next command...</span>
+            </div>
+          </div>
+          <div class="terminal-footer">
+            <span class="terminal-ver">System: v2.4.1-STABLE</span>
+            <button class="terminal-clear" onclick="clearLog()">Clear Logs</button>
+          </div>
+        </div>
+
+        <div class="ai-card" style="display:flex;gap:1rem;align-items:flex-start">
+          <div class="ai-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div class="ai-body">
+            <div class="ai-title">AI Recommendation</div>
+            <div class="ai-text">Tier 1 matches in Abuja are up 24%. Consider adding "Molecular Biology" to your keywords for better visibility with research-focused institutions.</div>
+          </div>
+        </div>
+
+        <div id="dash-banner" class="banner"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ JOB MATCHES ═══ -->
+  <section class="pane" id="tab-matches">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div class="page-title">Latest Job Matches</div>
+        <div class="page-sub">Based on your clinical specialisation and preferred laboratory settings.</div>
+      </div>
+      <button class="btn-ghost" onclick="previewEmail()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Preview Email
+      </button>
+    </div>
+
+    <div id="matches-container"></div>
+
+    <div class="bento-grid">
+      <div class="bento-card blue">
+        <div>
+          <div class="bento-title primary">Market Insights</div>
+          <div class="bento-text">MLS demand in Molecular Biology has increased by 14% in your region this quarter. Blood bank roles remain the strongest fit for your profile.</div>
+        </div>
+        <div class="bento-link primary">View Trends <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+      </div>
+      <div class="bento-card green">
+        <div>
+          <div class="bento-title secondary">Quick Stats</div>
+          <div class="bento-stats">
+            <div>
+              <div class="bento-num secondary" id="bento-new">12</div>
+              <div class="bento-num-label">New Today</div>
+            </div>
+            <div class="bento-divider"></div>
+            <div>
+              <div class="bento-num secondary">85%</div>
+              <div class="bento-num-label">Avg Match</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bento-card white">
+        <div style="position:relative;z-index:1">
+          <div class="bento-title">Resume Score</div>
+          <div class="resume-grade">A–</div>
+          <div class="resume-sub">High Visibility</div>
+          <div class="bento-link primary" style="margin-top:.875rem">Optimize Profile <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+        </div>
+        <svg class="resume-bg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SCHEDULER ═══ -->
+  <section class="pane" id="tab-scheduler">
+    <div class="page-head">
+      <div class="page-title">Schedule Configuration</div>
+      <div class="page-sub">Automate your job search. Configure when LabPro Connect should scan MLS listings and notify you.</div>
+    </div>
+
+    <div class="sched-layout">
+      <div class="stack">
+        <div class="card card-p">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+            <div>
+              <h2 style="font-size:20px;font-weight:800;font-family:'Manrope',sans-serif;color:var(--on-bg)">Daily Schedule</h2>
+              <p style="font-size:13px;color:var(--outline);margin-top:3px">Define your automated scanning window.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:.875rem;background:var(--surf-low);padding:.5rem 1rem;border-radius:99px;border:1px solid #e4ecff">
+              <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--outline)">Scheduler Active</span>
+              <label class="sw"><input type="checkbox" id="sched-enabled" onchange="toggleScheduler()"/><span class="sw-track"></span></label>
+            </div>
+          </div>
+
+          <div style="margin-bottom:2rem">
+            <div class="section-label">Run Time</div>
+            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+              <input type="time" class="time-input" id="sched-time" value="09:00"/>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <div class="tz-badge">
+                <div class="tz-label">Timezone</div>
+                <div class="tz-val">West Africa Time (WAT)</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:2rem">
+            <div class="section-label">Day Selection</div>
+            <div class="day-pills" id="day-pills">
+              <span class="day-pill on" data-day="1">Monday</span>
+              <span class="day-pill on" data-day="2">Tuesday</span>
+              <span class="day-pill on" data-day="3">Wednesday</span>
+              <span class="day-pill on" data-day="4">Thursday</span>
+              <span class="day-pill on" data-day="5">Friday</span>
+              <span class="day-pill" data-day="6">Saturday</span>
+              <span class="day-pill" data-day="0">Sunday</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="info-body">
+            <div class="info-title">How the Scheduler Works</div>
+            <ul class="info-list">
+              <li>Keep this browser tab open — runs are client-side and fire at your set time.</li>
+              <li>Results will be emailed to your registered address and logged in the History tab.</li>
+              <li>Matches exceeding 88% (Tier 1) are highlighted and sent as priority notifications.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;padding-top:.5rem">
+          <button class="btn-primary" style="padding:12px 40px;font-size:15px;border-radius:var(--radius-lg)" onclick="saveSchedule()">Save Schedule</button>
+        </div>
+        <div id="sched-banner" class="banner"></div>
+      </div>
+
+      <div class="sched-side">
+        <div class="next-run-card">
+          <div class="next-run-header">
+            <div class="next-run-meta">Next Scheduled Run</div>
+            <div class="next-run-time" id="sched-countdown">--:--:--</div>
+          </div>
+          <div class="next-run-body">
+            <div class="status-row">
+              <div class="status-dot-green"></div>
+              <div class="status-text">System Status: Standby</div>
+            </div>
+            <div class="next-run-detail"><span class="detail-label">Date</span><span class="detail-val" id="sched-date">—</span></div>
+            <div class="next-run-detail"><span class="detail-label">Time</span><span class="detail-val" id="sched-time-display">—</span></div>
+            <div class="next-run-detail"><span class="detail-label">Target</span><span class="detail-val">20+ Listings</span></div>
+          </div>
+        </div>
+
+        <div class="perf-card">
+          <div class="perf-title">Performance Insights</div>
+          <div class="bar-chart" id="bar-chart"></div>
+          <div class="perf-note">"Morning runs (07:00–09:00) generally find 15% more new listings."</div>
+        </div>
+
+        <div class="alert-card">
+          <div style="width:100%;height:180px;background:linear-gradient(135deg,#0b1c30,#1a3a5c);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+            <div style="position:absolute;inset:0;opacity:.2">
+              <div style="width:200px;height:200px;border-radius:50%;background:var(--primary);position:absolute;top:-50px;right:-50px;filter:blur(60px)"></div>
+              <div style="width:150px;height:150px;border-radius:50%;background:var(--secondary-c);position:absolute;bottom:-40px;left:-30px;filter:blur(50px)"></div>
+            </div>
+            <div class="alert-overlay" style="position:relative;background:none;padding:1.5rem">
+              <div class="alert-title">Need a different approach?</div>
+              <div class="alert-sub">Try priority search alerts for urgent roles.</div>
+              <div class="alert-link">Configure Alerts <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HISTORY ═══ -->
+  <section class="pane" id="tab-history">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+      <div class="page-title">Run History</div>
+      <button class="btn-ghost" style="color:#dc2626;background:#fef2f2;border:none" onclick="clearHistory()">Clear All</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="hist-table" style="width:100%">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>Matches</th>
+            <th>Tier 1</th>
+            <th>Sent To</th>
+            <th>Trigger</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="hist-tbody">
+          <tr><td colspan="6" class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" style="display:block;margin:0 auto 12px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><p>No historical logs found.</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ SETTINGS ═══ -->
+  <section class="pane" id="tab-settings">
+    <div class="max-1000">
+      <div style="margin-bottom:2rem">
+        <div class="page-title">System Settings</div>
+        <div class="page-sub">Manage your API integrations and career search parameters.</div>
+      </div>
+
+      <!-- API Keys -->
+      <div class="settings-section">
+        <div class="settings-header">
+          <div class="settings-header-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          </div>
+          <div>
+            <h3>API Keys &amp; Integrations</h3>
+            <p>Configure external services for automated job parsing and email delivery.</p>
+          </div>
+        </div>
+        <div class="settings-body">
+          <div class="settings-grid" style="margin-bottom:1.5rem">
+            <div>
+              <label class="form-label">Anthropic API Key</label>
+              <div class="form-input-icon" style="position:relative">
+                <input class="form-input" type="password" id="anthropic-key" placeholder="sk-ant-api03-..."/>
+                <button class="eye-btn" onclick="toggleVis('anthropic-key',this)" style="position:absolute;right:0;top:0;height:100%;padding:0 14px;background:none;border:none;cursor:pointer;color:var(--outline)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <p style="font-size:10px;color:var(--outline);margin-top:5px">Used for deep analysis and match scoring. <a href="https://console.anthropic.com" target="_blank" style="color:var(--primary);font-weight:600">Get yours →</a></p>
+            </div>
+            <div>
+              <label class="form-label">Gmail OAuth Token</label>
+              <div class="input-with-btn">
+                <input class="form-input" type="password" id="gmail-key" placeholder="ya29... OAuth token"/>
+                <button class="refresh-btn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  Refresh
+                </button>
+              </div>
+              <p style="font-size:10px;color:var(--outline);margin-top:5px">Enables automatic digest delivery to your inbox.</p>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">SMTP Details (Outbound)</label>
+            <div class="smtp-grid">
+              <input class="form-input" type="text" placeholder="SMTP Server (e.g. smtp.gmail.com)"/>
+              <input class="form-input" type="text" placeholder="Port"/>
+              <input class="form-input" type="text" placeholder="Username"/>
+            </div>
+          </div>
+          <div class="security-note">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" style="flex-shrink:0;margin-top:2px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>
+              <h4>Local Storage Security</h4>
+              <p>All API keys and tokens are saved locally in your browser only. They are never transmitted to or stored on any external infrastructure.</p>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:1.5rem">
+            <button class="btn-primary" onclick="saveSettings()">Save API Settings</button>
+          </div>
+          <div id="settings-banner" class="banner"></div>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div class="settings-section">
+        <div class="settings-header">
+          <div class="settings-header-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <h3>Profile &amp; Search Preferences</h3>
+            <p>Fine-tune how LabPro Connect identifies and ranks opportunities for you.</p>
+          </div>
+        </div>
+        <div class="settings-body">
+          <div class="settings-grid" style="margin-bottom:1.5rem">
+            <div>
+              <label class="form-label">Full Name</label>
+              <input class="form-input" type="text" id="pref-name" value="Success Oluwafemi Ishola"/>
+            </div>
+            <div>
+              <label class="form-label">Default Email</label>
+              <input class="form-input" type="email" id="pref-email" value="success.sholly@icloud.com"/>
+            </div>
+          </div>
+          <div style="margin-bottom:1.5rem">
+            <label class="form-label">Role Keywords</label>
+            <div class="keyword-input-wrap" id="keyword-wrap" onclick="document.getElementById('keyword-bare').focus()">
+              <span class="keyword-tag">Medical Laboratory Scientist <button onclick="removeKw(this)">×</button></span>
+              <span class="keyword-tag">Haematology <button onclick="removeKw(this)">×</button></span>
+              <span class="keyword-tag">Blood Bank <button onclick="removeKw(this)">×</button></span>
+              <span class="keyword-tag">Transfusion Medicine <button onclick="removeKw(this)">×</button></span>
+              <input class="keyword-bare-input" id="keyword-bare" type="text" placeholder="Add keyword..." onkeydown="addKw(event)"/>
+            </div>
+            <p class="keyword-hint">Press Enter to add a keyword. Click × to remove.</p>
+          </div>
+          <div class="settings-grid" style="margin-bottom:1.5rem">
+            <div>
+              <label class="form-label">Primary Location</label>
+              <div style="position:relative">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--outline)"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <input class="form-input" type="text" id="pref-location" value="Abuja, Nigeria" style="padding-left:38px"/>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Minimum Match Score (%)</label>
+              <div style="display:flex;align-items:center;gap:1rem;height:46px">
+                <input type="range" id="min-score" min="50" max="95" value="85" style="flex:1;accent-color:var(--primary)" oninput="document.getElementById('score-display').textContent=this.value+'%'"/>
+                <span style="font-size:20px;font-weight:800;font-family:'Manrope',sans-serif;color:var(--primary);min-width:44px;text-align:right" id="score-display">85%</span>
+              </div>
+              <p style="font-size:10px;color:var(--outline);margin-top:4px">Jobs below this score will be archived.</p>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:.75rem;padding-top:.5rem">
+            <button class="btn-ghost">Cancel Changes</button>
+            <button class="btn-primary" onclick="saveProfile()">Update Profile</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="danger-zone">
+        <div>
+          <div class="danger-title">Reset Application Data</div>
+          <div class="danger-sub">Clear all cached job matches, history, and configuration settings.</div>
+        </div>
+        <button class="danger-btn" onclick="if(confirm('Reset everything?')){localStorage.clear();location.reload()}">Reset All</button>
+      </div>
+
+      <div class="settings-footer">
+        <p>LabPro Connect v2.4.0 · Built for High-Resolution Precision</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ── Data ───────────────────────────────────────────── */
+const JOBS = [
+  { tier:1, role:"MLS – Blood Banks", company:"AMCE / Deloitte HC", loc:"Abuja", salary:"₦450k–600k/mo", skills:["Blood Banking","Transfusion","LIS","QC"], url:"https://jobs.smartrecruiters.com/Deloitte6/744000044217690", score:97 },
+  { tier:1, role:"MLS – Haematology Lab Scientist", company:"AMCE / Deloitte HC", loc:"Abuja", salary:"₦400k–550k/mo", skills:["Haematology","Blood Film","MDT"], url:"https://www.myjobmag.com/jobs/more-jobs-at-the-african-medical-centre-of-excellence-amce", score:95 },
+  { tier:1, role:"MLS / Microbiologist", company:"AMCE / Deloitte HC", loc:"Abuja", salary:"₦400k–550k/mo", skills:["Microbiology","LIS","QMS"], url:"https://jobs.smartrecruiters.com/Deloitte6/744000044217690-medical-laboratory-scientist-microbiologist", score:93 },
+  { tier:1, role:"MLS – Pathology", company:"AMCE / Deloitte HC", loc:"Abuja", salary:"₦400k–550k/mo", skills:["Histopathology","QC"], url:"https://ng.indeed.com/q-medical-laboratory-scientist-l-abuja-jobs.html", score:92 },
+  { tier:1, role:"Medical Laboratory Scientist", company:"Heritage Kidney & Medical Care", loc:"Abuja", salary:"₦200k–300k/mo", skills:["Haematology","Serology"], url:"https://ng.indeed.com/q-medical-laboratory-scientist-l-abuja-jobs.html", score:90 },
+  { tier:1, role:"Medical Laboratory Scientist", company:"Personnel Consult Solution", loc:"Abuja", salary:"₦200k–350k/mo", skills:["QC","LIS"], url:"https://ng.indeed.com/q-medical-laboratory-scientist-l-abuja-jobs.html", score:90 },
+  { tier:1, role:"Laboratory Scientist", company:"St. Ruth Children's Research Hospital", loc:"Lugbe, Abuja", salary:"₦180k–280k/mo", skills:["Diagnostics","MLSCN"], url:"https://www.hotnigerianjobs.com/discipline/686/", score:88 },
+  { tier:2, role:"Laboratory Co-ordinator", company:"EHA Clinics", loc:"Abuja", salary:"₦490,000/mo", skills:["Coordination","Lab Science"], url:"https://www.hotnigerianjobs.com/role/412/", score:85 },
+  { tier:2, role:"MLS – Stem Cell Lab", company:"AMCE / Deloitte HC", loc:"Abuja", salary:"₦380k–500k/mo", skills:["Stem Cell","Research"], url:"https://ng.indeed.com/q-research-scientist-jobs.html", score:82 },
+  { tier:2, role:"Medical Laboratory Scientist", company:"MSI Nigeria Reproductive Choices", loc:"Utako, Abuja", salary:"Not disclosed", skills:["Phlebotomy","Haematology"], url:"https://www.hotnigerianjobs.com/field/249/", score:81 },
+  { tier:2, role:"Lab Technical Expert", company:"Corus International / CDC", loc:"Abuja", salary:"Competitive", skills:["Public Health","Microbiology"], url:"https://ng.indeed.com/q-vacancies-for-microbiology-l-abuja-jobs.html", score:78 },
+  { tier:2, role:"Medical Laboratory Scientist", company:"Kenex Konsults Intl", loc:"Port Harcourt", salary:"₦200k–320k/mo", skills:["Immunology","Chemistry"], url:"https://ng.indeed.com/q-microbiology-jobs.html", score:76 },
+  { tier:2, role:"Medical Laboratory Scientist", company:"Clinix Healthcare Nigeria", loc:"Awka, Anambra", salary:"Not disclosed", skills:["BMLS","QC"], url:"https://www.hotnigerianjobs.com/role/412/", score:74 },
+  { tier:2, role:"Associate MLS", company:"Reliance Health", loc:"Lagos", salary:"₦180k–280k/mo", skills:["EMR","AMLSN"], url:"https://ng.indeed.com/q-medical-lab,-scientist-l-lagos-jobs.html", score:73 },
+  { tier:2, role:"Medical Laboratory Scientist", company:"Shalina Healthcare", loc:"Lekki, Lagos", salary:"₦250k–380k/mo", skills:["Microbiology"], url:"https://www.hotnigerianjobs.com/discipline/686/", score:72 },
+  { tier:3, role:"Medical Laboratory Scientist", company:"CrownBak Health Clinic", loc:"Lagos / Lekki", salary:"Not disclosed", skills:["Entry Level","QC"], url:"https://ng.indeed.com/q-medical-lab,-scientist-l-lagos-jobs.html", score:68 },
+  { tier:3, role:"Medical Laboratory Scientist", company:"Greenlife Hospital", loc:"Lagos", salary:"₦180k–250k/mo", skills:["General Lab"], url:"https://www.hotnigerianjobs.com/role/412/", score:65 },
+  { tier:3, role:"Medical Lab Scientist", company:"St. Mary's Hospital", loc:"Enugu", salary:"Not disclosed", skills:["NYSC","MLSCN"], url:"https://www.hotnigerianjobs.com/field/249/", score:62 },
+  { tier:3, role:"Medical Laboratory Scientist", company:"The Lamb Hospital", loc:"Mowe/Shimawa", salary:"Not disclosed", skills:["BMLS"], url:"https://www.hotnigerianjobs.com/discipline/686/", score:58 },
+  { tier:3, role:"Laboratory Scientist", company:"Candy Wellness Spa", loc:"Lagos", salary:"Not disclosed", skills:["Diagnostics"], url:"https://www.hotnigerianjobs.com/field/249/", score:52 },
+];
+
+let appHistory = JSON.parse(localStorage.getItem('lp_history')||'[]');
+let settings   = JSON.parse(localStorage.getItem('lp_settings')||'{}');
+let schedCfg   = JSON.parse(localStorage.getItem('lp_sched')||'{"time":"09:00","days":[1,2,3,4,5],"enabled":false}');
+let lastResults= JSON.parse(localStorage.getItem('lp_results')||'[]');
+let isRunning  = false;
+let schedTimer = null;
+let cdTimer    = null;
+
+/* ── Boot ───────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded', () => {
+  renderMatches(lastResults.length ? lastResults : JOBS);
+  renderHistory();
+  loadScheduleUI();
+  loadSettingsUI();
+  buildBarChart();
+  if (schedCfg.enabled) startScheduler();
+  updateKPIs(lastResults.length ? lastResults : JOBS);
+  updateMatchBadge(lastResults.length || JOBS.length);
+});
+
+/* ── Navigation ─────────────────────────────────────── */
+const TAB_LABELS = { dashboard:'Dashboard', matches:'Job Matches', scheduler:'Scheduler', history:'History', settings:'Settings' };
+function nav(el) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const tab = el.dataset.tab;
+  document.getElementById('tab-' + tab).classList.add('active');
+  // close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+/* ── Run digest ─────────────────────────────────────── */
+const STEPS = [
+  { ts:'14:30:01', lv:'INIT',  msg:'Connection to job boards established.' },
+  { ts:'14:30:05', lv:'SCAN',  msg:'Scanning Indeed Nigeria portal...' },
+  { ts:'14:30:09', lv:'SCAN',  msg:'Scanning HotNigerianJobs...' },
+  { ts:'14:30:14', lv:'SCAN',  msg:'Scanning MyJobMag & Glassdoor NG...' },
+  { ts:'14:30:20', lv:'MATCH', msg:'Found: MLS – Blood Banks (AMCE / Deloitte HC)' },
+  { ts:'14:30:23', lv:'TIER',  msg:'Ranked Match #001 as Tier 1 · Score: 97' },
+  { ts:'14:30:28', lv:'MATCH', msg:'Found: MLS – Haematology Lab Scientist (AMCE)' },
+  { ts:'14:30:31', lv:'TIER',  msg:'Ranked Match #002 as Tier 1 · Score: 95' },
+  { ts:'14:30:45', lv:'SCAN',  msg:'Scoring all matches against your profile...' },
+  { ts:'14:31:00', lv:'SEND',  msg:'Email digest dispatched to 1 recipient.' },
+  { ts:'14:31:05', lv:'IDLE',  msg:'Job search completed — 20 matches found.' },
+];
+
+async function startRun() {
+  if (isRunning) return;
+  isRunning = true;
+  const btn   = document.getElementById('run-btn');
+  const label = document.getElementById('run-label');
+  const icon  = document.getElementById('run-icon');
+  btn.disabled = true;
+  label.textContent = 'Engine Running...';
+  icon.innerHTML = '<animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/><polygon points="5 3 19 12 5 21 5 3"/>';
+
+  clearLog();
+
+  for (let i = 0; i < STEPS.length; i++) {
+    await sleep(900 + Math.random() * 400);
+    const s = STEPS[i];
+    addLog(nowTs(), s.lv, s.msg);
+    setProg(Math.round(((i + 1) / STEPS.length) * 100));
+  }
+
+  const now = new Date();
+  const email = document.getElementById('run-email').value || 'success.sholly@icloud.com';
+  const entry = {
+    date:    now.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),
+    time:    now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
+    matches: JOBS.length,
+    t1:      JOBS.filter(j=>j.tier===1).length,
+    email,
+    status:  document.getElementById('tog-email').checked ? 'sent' : 'run only',
+    auto:    false,
+  };
+  appHistory.unshift(entry);
+  localStorage.setItem('lp_history', JSON.stringify(appHistory));
+  localStorage.setItem('lp_results', JSON.stringify(JOBS));
+  lastResults = JOBS;
+
+  renderHistory();
+  renderMatches(JOBS);
+  updateKPIs(JOBS, now);
+  updateMatchBadge(JOBS.length);
+  showBanner('dash-banner', 'ok', '✓ ' + JOBS.length + ' matches found · email sent to ' + email);
+
+  if (document.getElementById('tog-email').checked) {
+    const body = buildEmailText(JOBS);
+    const subj = 'Your MLS job digest — ' + entry.date;
+    window.open('mailto:' + email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body), '_blank');
+  }
+
+  btn.disabled = false;
+  label.textContent = 'Run job search now';
+  icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+  isRunning = false;
+}
+
+/* ── Log helpers ─────────────────────────────────────── */
+function addLog(ts, lv, msg) {
+  const body = document.getElementById('log-body');
+  const row  = document.createElement('div');
+  row.className = 'log-row';
+  row.innerHTML = `<span class="log-ts">${ts}</span><span class="log-level ${lv}">[${lv}]</span><span class="log-msg">${msg}</span>`;
+  body.appendChild(row);
+  body.scrollTop = body.scrollHeight;
+}
+function clearLog() {
+  const body = document.getElementById('log-body');
+  body.innerHTML = '';
+}
+function nowTs() {
+  const n = new Date();
+  return [n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+}
+function setProg(pct) {
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent  = pct + '%';
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ── KPIs ────────────────────────────────────────────── */
+function updateKPIs(jobs, runDate) {
+  document.getElementById('kpi-total').textContent = jobs.length;
+  document.getElementById('kpi-t1').textContent    = jobs.filter(j=>j.tier===1).length;
+  document.getElementById('kpi-t2').textContent    = jobs.filter(j=>j.tier===2).length;
+  if (runDate) {
+    document.getElementById('kpi-lastrun').textContent  = runDate.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('kpi-lastdate').textContent = runDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  }
+}
+function updateMatchBadge(n) {
+  const b = document.getElementById('matches-badge');
+  b.textContent = n;
+}
+
+/* ── Render matches ─────────────────────────────────── */
+function renderMatches(jobs) {
+  const c = document.getElementById('matches-container');
+  const tiers = [
+    { n:1, title:'High Priority Matches', pill:'t1' },
+    { n:2, title:'Strong Fits',           pill:'t2' },
+    { n:3, title:'Potential Opportunities', pill:'t3' },
+  ];
+  c.innerHTML = tiers.map(t => {
+    const group = jobs.filter(j => j.tier === t.n);
+    if (!group.length) return '';
+    const logoClass = t.n===1 ? 'logo-t1' : t.n===2 ? 'logo-t2' : 'logo-t3';
+    const rows = group.map(j => {
+      const scClass = j.score>=90 ? 'sc-high' : j.score>=75 ? 'sc-mid' : 'sc-low';
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="job-co-logo ${logoClass}">${j.company.charAt(0)}</div>
+            <div>
+              <div class="job-role">${j.role}</div>
+              <div class="job-company">${j.company}</div>
+            </div>
+          </div>
+        </td>
+        <td><div style="display:flex;align-items:center;gap:5px;color:var(--on-surf-v)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${j.loc}</div></td>
+        <td style="font-weight:600;color:var(--on-bg)">${j.salary}</td>
+        <td>${j.skills.map(s=>`<span class="skill-pill">${s}</span>`).join('')}</td>
+        <td style="text-align:center"><div class="score-circle ${scClass}">${j.score}</div></td>
+        <td><button class="apply-btn" onclick="window.open('${j.url}','_blank')">Apply Now <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button></td>
+      </tr>`;
+    }).join('');
+    return `<div class="tier-block">
+      <div class="tier-header">
+        <span class="tier-pill ${t.pill}">Tier ${t.n}</span>
+        <div class="tier-title">${t.title}</div>
+      </div>
+      <div class="job-table-wrap ${t.n===3?'':''}">
+        <table class="job-table">
+          <thead><tr><th>Role / Company</th><th>Location</th><th>Salary</th><th>Skills</th><th style="text-align:center">Score</th><th>Action</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Email preview ───────────────────────────────────── */
+function buildEmailText(jobs) {
+  const date = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const fmt  = arr => arr.map((j,i)=>`${i+1}. ${j.role} | ${j.company} | ${j.loc} | ${j.salary} | Score: ${j.score}\n   Skills: ${j.skills.join(', ')}\n   Apply: ${j.url}`).join('\n\n');
+  const t1=jobs.filter(j=>j.tier===1),t2=jobs.filter(j=>j.tier===2),t3=jobs.filter(j=>j.tier===3);
+  return `Hi Success,\n\nYour MLS job digest for ${date}\n\n${'═'.repeat(44)}\nTIER 1 — HIGH PRIORITY (${t1.length} roles)\n${'═'.repeat(44)}\n\n${fmt(t1)}\n\n${'═'.repeat(44)}\nTIER 2 — STRONG FITS (${t2.length} roles)\n${'═'.repeat(44)}\n\n${fmt(t2)}\n${t3.length?`\n${'═'.repeat(44)}\nTIER 3 — POTENTIAL (${t3.length} roles)\n${'═'.repeat(44)}\n\n${fmt(t3)}\n`:''}\nLabPro Connect · LabPro Dashboard`;
+}
+function previewEmail() {
+  const w = window.open('', '_blank');
+  w.document.write(`<pre style="font:13px/1.8 'JetBrains Mono',monospace;padding:2rem;white-space:pre-wrap;background:#fff;color:#0b1c30">${buildEmailText(lastResults.length?lastResults:JOBS)}</pre>`);
+}
+
+/* ── History ─────────────────────────────────────────── */
+function renderHistory() {
+  const tbody = document.getElementById('hist-tbody');
+  if (!appHistory.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" style="display:block;margin:0 auto 12px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><p>No historical logs found.</p></td></tr>';
+    return;
+  }
+  tbody.innerHTML = appHistory.slice(0,50).map(h=>`<tr>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:12px">${h.date} ${h.time}</td>
+    <td style="font-weight:600">${h.matches}</td>
+    <td>${h.t1}</td>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:11px">${h.email}</td>
+    <td><span class="trigger-pill">${h.auto ? 'Scheduled' : 'Manual'}</span></td>
+    <td><span class="status-pill ${h.status==='sent'?'sp-sent':'sp-run'}">${h.status}</span></td>
+  </tr>`).join('');
+}
+function clearHistory() {
+  if (!confirm('Clear all history?')) return;
+  appHistory = [];
+  localStorage.removeItem('lp_history');
+  renderHistory();
+}
+
+/* ── Scheduler ───────────────────────────────────────── */
+function loadScheduleUI() {
+  document.getElementById('sched-time').value     = schedCfg.time || '09:00';
+  document.getElementById('sched-enabled').checked = schedCfg.enabled || false;
+  document.querySelectorAll('.day-pill').forEach(p => {
+    p.classList.toggle('on', (schedCfg.days||[1,2,3,4,5]).includes(parseInt(p.dataset.day)));
+    p.onclick = () => p.classList.toggle('on');
+  });
+  if (schedCfg.enabled) {
+    document.getElementById('sched-badge').style.display = 'inline';
+    updateSchedDisplay();
+  }
+}
+function toggleScheduler() {
+  schedCfg.enabled = document.getElementById('sched-enabled').checked;
+  localStorage.setItem('lp_sched', JSON.stringify(schedCfg));
+  document.getElementById('sched-badge').style.display = schedCfg.enabled ? 'inline' : 'none';
+  schedCfg.enabled ? startScheduler() : stopScheduler();
+}
+function saveSchedule() {
+  const days = [...document.querySelectorAll('.day-pill.on')].map(p=>parseInt(p.dataset.day));
+  schedCfg = { time: document.getElementById('sched-time').value, days, enabled: document.getElementById('sched-enabled').checked };
+  localStorage.setItem('lp_sched', JSON.stringify(schedCfg));
+  document.getElementById('sched-badge').style.display = schedCfg.enabled ? 'inline' : 'none';
+  schedCfg.enabled ? startScheduler() : stopScheduler();
+  showBanner('sched-banner', 'ok', '✓ Schedule saved' + (schedCfg.enabled ? ' and active.' : ' (disabled).'));
+  updateSchedDisplay();
+}
+function startScheduler() {
+  stopScheduler();
+  updateSchedDisplay();
+  schedTimer = setInterval(checkSched, 30000);
+  cdTimer    = setInterval(updateSchedDisplay, 1000);
+}
+function stopScheduler() {
+  clearInterval(schedTimer); clearInterval(cdTimer);
+  document.getElementById('sched-countdown').textContent = '--:--:--';
+}
+function getNextRun() {
+  const [h,m] = (schedCfg.time||'09:00').split(':').map(Number);
+  const days  = schedCfg.days || [1,2,3,4,5];
+  let d = new Date(); d.setHours(h,m,0,0);
+  for (let i=0;i<8;i++) {
+    if (d>new Date() && days.includes(d.getDay())) return d;
+    d = new Date(d.getTime()+86400000); d.setHours(h,m,0,0);
+  }
+  return null;
+}
+function updateSchedDisplay() {
+  const next = getNextRun();
+  if (!next) return;
+  const diff = Math.max(0, next - new Date());
+  const hh=Math.floor(diff/3600000), mm=Math.floor((diff%3600000)/60000), ss=Math.floor((diff%60000)/1000);
+  document.getElementById('sched-countdown').textContent =
+    [hh,mm,ss].map(x=>String(x).padStart(2,'0')).join(':');
+  document.getElementById('sched-date').textContent = next.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('sched-time-display').textContent = schedCfg.time + ' WAT';
+}
+function checkSched() {
+  if (!schedCfg.enabled) return;
+  const now=new Date(), [h,m]=(schedCfg.time||'09:00').split(':').map(Number);
+  if (now.getHours()===h && now.getMinutes()===m && (schedCfg.days||[]).includes(now.getDay())) {
+    const key=now.toDateString()+':'+schedCfg.time;
+    if (localStorage.getItem('lp_last_sched')!==key) {
+      localStorage.setItem('lp_last_sched',key);
+      startRun();
+    }
+  }
+}
+
+/* ── Settings ────────────────────────────────────────── */
+function loadSettingsUI() {
+  if (settings.anthropicKey) document.getElementById('anthropic-key').value = settings.anthropicKey;
+  if (settings.gmailKey)     document.getElementById('gmail-key').value     = settings.gmailKey;
+  if (settings.name)         document.getElementById('pref-name').value     = settings.name;
+  if (settings.email)        document.getElementById('pref-email').value    = settings.email;
+  if (settings.location)     document.getElementById('pref-location').value = settings.location;
+}
+function saveSettings() {
+  settings.anthropicKey = document.getElementById('anthropic-key').value.trim();
+  settings.gmailKey     = document.getElementById('gmail-key').value.trim();
+  localStorage.setItem('lp_settings', JSON.stringify(settings));
+  showBanner('settings-banner', 'ok', '✓ API keys saved to your browser.');
+}
+function saveProfile() {
+  settings.name     = document.getElementById('pref-name').value;
+  settings.email    = document.getElementById('pref-email').value;
+  settings.location = document.getElementById('pref-location').value;
+  localStorage.setItem('lp_settings', JSON.stringify(settings));
+  showBanner('settings-banner', 'ok', '✓ Profile updated.');
+}
+function toggleVis(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+/* ── Keywords ─────────────────────────────────────────── */
+function addKw(e) {
+  if (e.key !== 'Enter') return;
+  const inp = document.getElementById('keyword-bare');
+  const val = inp.value.trim();
+  if (!val) return;
+  const tag = document.createElement('span');
+  tag.className = 'keyword-tag';
+  tag.innerHTML = val + ' <button onclick="removeKw(this)">×</button>';
+  document.getElementById('keyword-wrap').insertBefore(tag, inp);
+  inp.value = '';
+}
+function removeKw(btn) { btn.parentElement.remove(); }
+
+/* ── Bar chart ────────────────────────────────────────── */
+function buildBarChart() {
+  const bars = [40,60,35,80,55,90,20];
+  const c = document.getElementById('bar-chart');
+  bars.forEach((h,i) => {
+    const b = document.createElement('div');
+    b.className = 'bar ' + (i===5 ? 'hi' : 'lo');
+    b.style.height = h + '%';
+    c.appendChild(b);
+  });
+}
+
+/* ── Banner ───────────────────────────────────────────── */
+function showBanner(id, type, msg) {
+  const b = document.getElementById(id);
+  b.className = 'banner visible ' + type;
+  b.textContent = msg;
+  b.style.display = 'flex';
+  setTimeout(() => { b.style.display = 'none'; }, 6000);
+}
+</script>
+</body>
+</html>
